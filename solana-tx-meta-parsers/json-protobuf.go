@@ -389,6 +389,20 @@ func ProtobufTransactionStatusMetaToUi(meta *confirmed_block.TransactionStatusMe
 			},
 		)
 	}
+	{
+		// .loadedAccountsDataSize
+		// #[serde(
+		//     default = "OptionSerializer::skip",
+		//     skip_serializing_if = "OptionSerializer::should_skip"
+		// )]
+		// pub loaded_accounts_data_size: OptionSerializer<u32>,
+		resp.ApplyIf(
+			meta.LoadedAccountsDataSize != nil,
+			func(o *jsonbuilder.OrderedJSONObject) {
+				o.Uint("loadedAccountsDataSize", uint64(*meta.LoadedAccountsDataSize))
+			},
+		)
+	}
 	return resp.MarshalJSON()
 }
 
