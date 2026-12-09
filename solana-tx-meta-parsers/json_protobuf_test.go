@@ -7,6 +7,7 @@ import (
 
 	transaction_status_meta_serde_agave "github.com/rpcpool/yellowstone-faithful/parse_legacy_transaction_status_meta"
 	"github.com/rpcpool/yellowstone-faithful/third_party/solana_proto/confirmed_block"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestDecodeProtobufTransactionError_AcceptsRawTransactionError(t *testing.T) {
@@ -152,6 +153,40 @@ func TestProtobufTransactionStatusMetaToUi_NoneFieldsRenderAsNull(t *testing.T) 
 				if string(got[key]) != tc.want {
 					t.Fatalf("%s = %s, want %s", key, got[key], tc.want)
 				}
+			}
+		})
+	}
+}
+
+func TestProtobufTransactionStatusMetaToUi_LoadedAccountsDataSize(t *testing.T) {
+	size := uint32(4096)
+	for _, tc := range []struct {
+		name string
+		size *uint32
+		want string
+	}{
+		{"set", &size, "4096"},
+		{"unset", nil, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			buf, err := proto.Marshal(&confirmed_block.TransactionStatusMeta{LoadedAccountsDataSize: tc.size})
+			if err != nil {
+				t.Fatalf("marshal meta: %v", err)
+			}
+			meta, err := ParseTransactionStatusMeta(buf)
+			if err != nil {
+				t.Fatalf("parse meta: %v", err)
+			}
+			raw, err := ProtobufTransactionStatusMetaToUi(meta, false)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			var got map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &got); err != nil {
+				t.Fatalf("unmarshal json: %v", err)
+			}
+			if string(got["loadedAccountsDataSize"]) != tc.want {
+				t.Fatalf("loadedAccountsDataSize = %q, want %q", got["loadedAccountsDataSize"], tc.want)
 			}
 		})
 	}
