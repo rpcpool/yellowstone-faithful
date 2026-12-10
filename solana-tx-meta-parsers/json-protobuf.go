@@ -274,6 +274,8 @@ func ProtobufTransactionStatusMetaToUi(meta *confirmed_block.TransactionStatusMe
 				//     pub post_balance: u64, // Account balance in lamports after `lamports` was applied
 				//     pub reward_type: Option<RewardType>,
 				//     pub commission: Option<u8>, // Vote account commission when the reward was credited, only present for voting and staking rewards
+				//     #[serde(skip_serializing_if = "Option::is_none")]
+				//     pub commission_bps: Option<u16>,
 				// }
 
 				for _, reward := range meta.Rewards {
@@ -309,6 +311,10 @@ func ProtobufTransactionStatusMetaToUi(meta *confirmed_block.TransactionStatusMe
 							}
 						} else {
 							uiReward.Null("commission")
+						}
+						// Absent or unparseable is None in Agave (parse::<u16>().ok()), which skips the field.
+						if bps, err := strconv.ParseUint(reward.CommissionBps, 10, 16); err == nil {
+							uiReward.Uint("commissionBps", bps)
 						}
 					}
 					arr.AddObject(uiReward)
