@@ -1,7 +1,7 @@
 | Epoch #  | CAR  | CAR SHA256 | CAR B3 | CAR filesize | tx meta check | poh check | Indices | Indices Size | Slot Range Index | Slots |
 |---|---|---|---|---|---|---|---|---|---|---|
 |1112|ongoing|-|-|-|-|-|-|-|-|-|
-| 1111 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 1111 | [epoch-1111.car](https://files.old-faithful.net/1111/epoch-1111.car) | [bf2e8b6](https://files.old-faithful.net/1111/epoch-1111.sha256) | [6c67be3](https://files.old-faithful.net/1111/epoch-1111.b3sum) | 370 GB | [✅](https://files.old-faithful.net/1111/tx-metadata-check.log) | [✅](https://files.old-faithful.net/1111/poh-check.log) | ✅ | 13 GB | [✅](https://files.old-faithful.net/1111/epoch-1111-slot-ranges.raw) | [1111.slots.txt](https://files.old-faithful.net/1111/1111.slots.txt) |
 | 1110 | [epoch-1110.car](https://files.old-faithful.net/1110/epoch-1110.car) | [7c633b0](https://files.old-faithful.net/1110/epoch-1110.sha256) | [bdd130d](https://files.old-faithful.net/1110/epoch-1110.b3sum) | 345 GB | [✅](https://files.old-faithful.net/1110/tx-metadata-check.log) | [✅](https://files.old-faithful.net/1110/poh-check.log) | ✅ | 13 GB | [✅](https://files.old-faithful.net/1110/epoch-1110-slot-ranges.raw) | [1110.slots.txt](https://files.old-faithful.net/1110/1110.slots.txt) |
 | 1109 | [epoch-1109.car](https://files.old-faithful.net/1109/epoch-1109.car) | [4af9e97](https://files.old-faithful.net/1109/epoch-1109.sha256) | [03529ec](https://files.old-faithful.net/1109/epoch-1109.b3sum) | 322 GB | [✅](https://files.old-faithful.net/1109/tx-metadata-check.log) | [✅](https://files.old-faithful.net/1109/poh-check.log) | ✅ | 11 GB | [✅](https://files.old-faithful.net/1109/epoch-1109-slot-ranges.raw) | [1109.slots.txt](https://files.old-faithful.net/1109/1109.slots.txt) |
 | 1108 | [epoch-1108.car](https://files.old-faithful.net/1108/epoch-1108.car) | [57c83c8](https://files.old-faithful.net/1108/epoch-1108.sha256) | [1d536a0](https://files.old-faithful.net/1108/epoch-1108.b3sum) | 335 GB | [✅](https://files.old-faithful.net/1108/tx-metadata-check.log) | [✅](https://files.old-faithful.net/1108/poh-check.log) | ✅ | 12 GB | [✅](https://files.old-faithful.net/1108/epoch-1108-slot-ranges.raw) | [1108.slots.txt](https://files.old-faithful.net/1108/1108.slots.txt) |
@@ -1113,7 +1113,7 @@
 | 2 | [epoch-2.car](https://files.old-faithful.net/2/epoch-2.car) | [54bba04](https://files.old-faithful.net/2/epoch-2.sha256) | [3e5de39](https://files.old-faithful.net/2/epoch-2.b3sum) | 14 GB | [★](https://files.old-faithful.net/2/tx-metadata-check.log) | [✅](https://files.old-faithful.net/2/poh-check.log) | ✅ | 6 GB | [✅](https://files.old-faithful.net/2/epoch-2-slot-ranges.raw) | [2.slots.txt](https://files.old-faithful.net/2/2.slots.txt) |
 | 1 | [epoch-1.car](https://files.old-faithful.net/1/epoch-1.car) | [611ca99](https://files.old-faithful.net/1/epoch-1.sha256) | [2955f7d](https://files.old-faithful.net/1/epoch-1.b3sum) | 8 GB | [★](https://files.old-faithful.net/1/tx-metadata-check.log) | [✅](https://files.old-faithful.net/1/poh-check.log) | ✅ | 6 GB | [✅](https://files.old-faithful.net/1/epoch-1-slot-ranges.raw) | [1.slots.txt](https://files.old-faithful.net/1/1.slots.txt) |
 | 0 | [epoch-0.car](https://files.old-faithful.net/0/epoch-0.car) | [3c6347f](https://files.old-faithful.net/0/epoch-0.sha256) | [c1393eb](https://files.old-faithful.net/0/epoch-0.b3sum) | 4 GB | [★](https://files.old-faithful.net/0/tx-metadata-check.log) | [✅](https://files.old-faithful.net/0/poh-check.log) | ✅ | 6 GB | [✅](https://files.old-faithful.net/0/epoch-0-slot-ranges.raw) | [0.slots.txt](https://files.old-faithful.net/0/0.slots.txt) |
-| **Total** | 1111 | (1 behind) | - | 516 TB | - | - | - | 57 TB | - | - |
+| **Total** | 1112 | (0 behind) | - | 517 TB | - | - | - | 57 TB | - | - |
 
 ★ = tx meta validation skipped (epochs 0-10 where tx meta wasn't enabled yet)
 
@@ -1128,4 +1128,3 @@ GSFA indexes exist up to epoch 1020 only. The report does not check for them aft
 - Epoch 49: failed tx meta check
 - Epoch 50: failed tx meta check
 - Epoch 208: failed tx meta check
-- Epoch 1111: missing CAR, missing SHA, missing size, missing POH check, missing tx meta check, missing indices, missing indices size, missing slot range index
