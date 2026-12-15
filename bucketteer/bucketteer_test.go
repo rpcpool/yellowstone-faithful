@@ -12,6 +12,7 @@ import (
 
 	"github.com/rpcpool/yellowstone-faithful/indexmeta"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/exp/mmap"
 )
 
 func TestEytzingerLayout(t *testing.T) {
@@ -167,6 +168,32 @@ func TestEmptyFile(t *testing.T) {
 	defer r.Close()
 
 	ok, err := r.Has([64]byte{1})
+	require.NoError(t, err)
+	require.False(t, ok)
+}
+
+func TestNewReaderFromMmap(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "mmap.buck")
+	wr, err := NewWriter(path)
+	require.NoError(t, err)
+
+	sig := [64]byte{0x11, 0x22, 0x33}
+	wr.Put(sig)
+	_, err = wr.SealAndClose(indexmeta.Meta{})
+	require.NoError(t, err)
+
+	file, err := mmap.Open(path)
+	require.NoError(t, err)
+	defer file.Close()
+
+	r, err := NewReader(file)
+	require.NoError(t, err)
+
+	ok, err := r.Has(sig)
+	require.NoError(t, err)
+	require.True(t, ok)
+
+	ok, err = r.Has([64]byte{0x44, 0x55, 0x66})
 	require.NoError(t, err)
 	require.False(t, ok)
 }
