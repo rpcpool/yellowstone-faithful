@@ -35,8 +35,7 @@ func Open(stream io.ReaderAt) (*DB, error) {
 	var magicAndSize [8 + 4]byte
 	n, readErr := stream.ReadAt(magicAndSize[:], 0)
 	if n < len(magicAndSize) {
-		// ReadAt must return non-nil error here.
-		return nil, readErr
+		return nil, shortReadErr(readErr)
 	}
 	// check magic
 	if !bytes.Equal(magicAndSize[:8], Magic[:]) {
@@ -46,8 +45,7 @@ func Open(stream io.ReaderAt) (*DB, error) {
 	fileHeaderBuf := make([]byte, 8+4+size)
 	n, readErr = stream.ReadAt(fileHeaderBuf, 0)
 	if n < len(fileHeaderBuf) {
-		// ReadAt must return non-nil error here.
-		return nil, readErr
+		return nil, shortReadErr(readErr)
 	}
 	db := new(DB)
 	db.Header = new(Header)
@@ -154,7 +152,7 @@ func (b *BucketHeader) readFrom(rd io.ReaderAt, i uint) error {
 	var buf [bucketHdrLen]byte
 	n, err := rd.ReadAt(buf[:], bucketOffset(b.headerSize, i))
 	if n < len(buf) {
-		return err
+		return shortReadErr(err)
 	}
 	b.Load(&buf)
 	return nil
@@ -229,9 +227,17 @@ func (b *Bucket) loadEntry(i int) (Entry, error) {
 	buf := make([]byte, b.Stride)
 	n, err := b.Entries.ReadAt(buf, off)
 	if n != len(buf) {
-		return Entry{}, err
+		return Entry{}, shortReadErr(err)
 	}
 	return b.unmarshalEntry(buf), nil
+}
+
+// shortReadErr keeps a short read from passing as success when ReadAt returned a nil error.
+func shortReadErr(err error) error {
+	if err == nil {
+		return io.ErrUnexpectedEOF
+	}
+	return err
 }
 
 // ErrNotFound marks a missing entry.
