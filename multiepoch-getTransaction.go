@@ -10,6 +10,7 @@ import (
 	"github.com/gagliardetto/solana-go"
 	"github.com/gagliardetto/solana-go/rpc"
 	"github.com/rpcpool/yellowstone-faithful/compactindexsized"
+	"github.com/rpcpool/yellowstone-faithful/deprecated/compactindex36"
 	"github.com/rpcpool/yellowstone-faithful/errctx"
 	"github.com/rpcpool/yellowstone-faithful/nodetools"
 	solanatxmetaparsers "github.com/rpcpool/yellowstone-faithful/solana-tx-meta-parsers"
@@ -33,6 +34,11 @@ func (multi *MultiEpoch) getAllBucketteers() map[uint64]SigExistsIndex {
 		}
 	}
 	return bucketteers
+}
+
+// isSigIndexNotFound reports whether a sig-to-cid lookup found no entry, in the current or the deprecated index format.
+func isSigIndexNotFound(err error) bool {
+	return errors.Is(err, compactindexsized.ErrNotFound) || errors.Is(err, compactindex36.ErrNotFound)
 }
 
 func sortDescending(vals []uint64) {
@@ -84,7 +90,8 @@ func (multi *MultiEpoch) findEpochNumberFromSignature(ctx context.Context, sig s
 			has, err := bucket.Has(sig)
 			if err != nil {
 				klog.Errorf("Error checking signature %s in epoch %d: %v", sig, epochNumber, err)
-				return 0, ErrNotFound // treat error as not found, since we don't want one bad epoch to cause the whole search to fail
+				// FirstSuccess keeps searching the other epochs; the error is returned only if none has the signature.
+				return 0, fmt.Errorf("failed to check signature in epoch %d: %w", epochNumber, err)
 			}
 			klog.V(4).Infof("Checked existence of signature %s in epoch %d in %s", sig, epochNumber, time.Since(hasStartedAt))
 			if !has {
@@ -98,12 +105,16 @@ func (multi *MultiEpoch) findEpochNumberFromSignature(ctx context.Context, sig s
 			}
 			klog.V(4).Infof("Retrieved epoch %d in %s", epochNumber, time.Since(startedGetEpochAt))
 			findCidFromSigStartedAt := time.Now()
-			if _, err := epoch.FindCidFromSignature(ctx, sig); err == nil {
+			_, err = epoch.FindCidFromSignature(ctx, sig)
+			if err == nil {
 				klog.V(4).Infof("Found CID for signature %s in epoch %d in %s", sig, epochNumber, time.Since(findCidFromSigStartedAt))
 				return epochNumber, nil
 			}
+			if !isSigIndexNotFound(err) {
+				klog.Errorf("Error looking up signature %s in epoch %d: %v", sig, epochNumber, err)
+				return 0, fmt.Errorf("failed to look up signature in epoch %d: %w", epochNumber, err)
+			}
 			klog.V(4).Infof("Signature %s not found in epoch %d in %s", sig, epochNumber, time.Since(findCidFromSigStartedAt))
-			// Not found in this epoch.
 			return 0, ErrNotFound
 		})
 	}
@@ -189,7 +200,7 @@ func (multi *MultiEpoch) handleGetTransaction(ctx context.Context, conn *request
 	transactionNode, transactionCid, err := epochHandler.GetTransaction(WithSubrapghPrefetch(txRetrievalCtx, true), sig)
 	txRetrievalSpan.End()
 	if err != nil {
-		if errors.Is(err, compactindexsized.ErrNotFound) {
+		if isSigIndexNotFound(err) {
 			// NOTE: solana just returns null here in case of transaction not found: {"jsonrpc":"2.0","result":null,"id":1}
 			return &jsonrpc2.Error{
 				Code:    CodeNotFound,
