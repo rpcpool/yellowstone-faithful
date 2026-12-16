@@ -247,6 +247,7 @@ func PutConfirmedBlockTransactionStatusMeta(meta *confirmed_block.TransactionSta
 		meta.ReturnDataNone = false
 		meta.ComputeUnitsConsumed = nil
 		meta.CostUnits = nil
+		meta.LoadedAccountsDataSize = nil
 	}
 	confirmed_blockTransactionStatusMetaPool.Put(meta)
 }
