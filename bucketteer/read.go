@@ -83,6 +83,8 @@ func NewReader(reader io.ReaderAt) (*Reader, error) {
 	size := int64(-1)
 	if s, ok := reader.(interface{ Size() int64 }); ok {
 		size = s.Size()
+	} else if l, ok := reader.(interface{ Len() int }); ok {
+		size = int64(l.Len())
 	} else if f, ok := reader.(*os.File); ok {
 		if info, err := f.Stat(); err == nil {
 			size = info.Size()
