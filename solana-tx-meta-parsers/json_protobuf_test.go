@@ -156,3 +156,35 @@ func TestProtobufTransactionStatusMetaToUi_NoneFieldsRenderAsNull(t *testing.T) 
 		})
 	}
 }
+
+func TestProtobufTransactionStatusMetaToUi_RewardCommissionBps(t *testing.T) {
+	raw, err := ProtobufTransactionStatusMetaToUi(&confirmed_block.TransactionStatusMeta{
+		Rewards: []*confirmed_block.Reward{
+			{Pubkey: "a", Lamports: 1, PostBalance: 2, RewardType: confirmed_block.RewardType_Staking, CommissionBps: "600"},
+			{Pubkey: "b", Lamports: 3, PostBalance: 4, RewardType: confirmed_block.RewardType_Voting, Commission: "10", CommissionBps: "not-a-number"},
+			{Pubkey: "c", Lamports: 5, PostBalance: 6, RewardType: confirmed_block.RewardType_Fee},
+		},
+	}, false)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	var got struct {
+		Rewards []json.RawMessage `json:"rewards"`
+	}
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatalf("unmarshal json: %v", err)
+	}
+	want := []string{
+		`{"pubkey":"a","lamports":1,"postBalance":2,"rewardType":"staking","commission":null,"commissionBps":600}`,
+		`{"pubkey":"b","lamports":3,"postBalance":4,"rewardType":"voting","commission":10}`,
+		`{"pubkey":"c","lamports":5,"postBalance":6,"rewardType":"fee","commission":null}`,
+	}
+	if len(got.Rewards) != len(want) {
+		t.Fatalf("got %d rewards, want %d", len(got.Rewards), len(want))
+	}
+	for i := range want {
+		if string(got.Rewards[i]) != want[i] {
+			t.Fatalf("reward %d:\n got: %s\nwant: %s", i, got.Rewards[i], want[i])
+		}
+	}
+}

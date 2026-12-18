@@ -2,6 +2,7 @@ package solanablockrewards
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/rpcpool/yellowstone-faithful/jsonbuilder"
 	"github.com/rpcpool/yellowstone-faithful/third_party/solana_proto/confirmed_block"
@@ -27,6 +28,10 @@ func RewardsToUi(
 				rewardJson.Float("commission", asFloat(reward.Commission))
 			} else {
 				rewardJson.Null("commission")
+			}
+			// Absent or unparseable is None in Agave (parse::<u16>().ok()), which skips the field.
+			if bps, err := strconv.ParseUint(reward.CommissionBps, 10, 16); err == nil {
+				rewardJson.Uint("commissionBps", bps)
 			}
 		}
 		rewardsArray.AddObject(rewardJson)
