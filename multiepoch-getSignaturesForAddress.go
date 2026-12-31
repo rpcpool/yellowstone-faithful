@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"sync"
 
@@ -217,8 +219,8 @@ func (multi *MultiEpoch) handleGetSignaturesForAddress(ctx context.Context, conn
 	}
 
 	numBefore := 0
-	for ei := range foundTransactions {
-		epoch := ei
+	// Newest epoch first. Clients page with the last signature of the response.
+	for _, epoch := range slices.Backward(slices.Sorted(maps.Keys(foundTransactions))) {
 		ser, err := multi.GetEpoch(epoch)
 		if err != nil {
 			return &jsonrpc2.Error{
@@ -227,7 +229,7 @@ func (multi *MultiEpoch) handleGetSignaturesForAddress(ctx context.Context, conn
 			}, fmt.Errorf("failed to get epoch %d: %w", epoch, err)
 		}
 
-		sigs := foundTransactions[ei]
+		sigs := foundTransactions[epoch]
 		for i := range sigs {
 			ii := numBefore + i
 			transactionNode := sigs[i]
