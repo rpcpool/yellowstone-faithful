@@ -1,6 +1,7 @@
 package tooling
 
 import (
+	"fmt"
 	"testing"
 
 	bin "github.com/gagliardetto/binary"
@@ -121,4 +122,25 @@ func TestReadAllSignatures(t *testing.T) {
 
 	_, err := ReadAllSignatures(nil)
 	require.Error(t, err)
+}
+
+// A version this package cannot read must be an error. Without the check,
+// ReadFirstSignature returns message bytes as the signature: 0x82 0x01 decodes
+// as a count of 130, and the message is long enough for one signature.
+func TestReadSignatures_UnsupportedVersion(t *testing.T) {
+	wire, err := signedTx(t, solana.MessageVersionV1).MarshalBinary()
+	require.NoError(t, err)
+
+	for _, prefix := range []byte{0x80, 0x82, 0xff} {
+		t.Run(fmt.Sprintf("0x%02x", prefix), func(t *testing.T) {
+			wire[0] = prefix
+			wantErr := fmt.Sprintf("unsupported transaction version: first byte 0x%02x", prefix)
+
+			_, err := ReadFirstSignature(wire)
+			require.EqualError(t, err, wantErr)
+
+			_, err = ReadAllSignatures(wire)
+			require.EqualError(t, err, wantErr)
+		})
+	}
 }
