@@ -13,6 +13,16 @@ import (
 // handful of signatures), so this byte unambiguously discriminates v1.
 const messageVersionV1Prefix = 0x81
 
+// checkFrontSignatures returns an error unless the transaction can have the
+// legacy/v0 layout, with the signatures at the front. Any other version starts
+// with a byte >= 0x80, which would decode as the first byte of a signature count.
+func checkFrontSignatures(buf []byte) error {
+	if buf[0] >= 0x80 {
+		return fmt.Errorf("unsupported transaction version: first byte 0x%02x", buf[0])
+	}
+	return nil
+}
+
 // ReadFirstSignature returns the first signature of a serialized transaction.
 //
 // Legacy and v0 transactions are laid out as
@@ -44,6 +54,9 @@ func ReadFirstSignature(buf []byte) (solana.Signature, error) {
 	}
 
 	// legacy / v0: signatures are at the front, prefixed by a compact-u16 count.
+	if err := checkFrontSignatures(buf); err != nil {
+		return solana.Signature{}, err
+	}
 	decoder := bin.NewCompactU16Decoder(buf)
 	numSigs, err := decoder.ReadCompactU16()
 	if err != nil {
@@ -87,6 +100,9 @@ func ReadAllSignatures(buf []byte) ([]solana.Signature, error) {
 	}
 
 	// legacy / v0: [compact-u16 numSignatures][signature 0][signature 1]...
+	if err := checkFrontSignatures(buf); err != nil {
+		return nil, err
+	}
 	decoder := bin.NewCompactU16Decoder(buf)
 	numSigs, err := decoder.ReadCompactU16()
 	if err != nil {
