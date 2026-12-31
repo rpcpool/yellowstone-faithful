@@ -102,7 +102,7 @@ func (multi *GsfaReaderMultiepoch) GetBeforeUntil(
 	pk solana.PublicKey,
 	limit int,
 	before *solana.Signature, // Before this signature, exclusive (i.e. get signatures older than this signature, excluding it).
-	until *solana.Signature, // Until this signature, inclusive (i.e. stop at this signature, including it).
+	until *solana.Signature, // Until this signature, exclusive (i.e. stop at this signature, excluding it).
 	fetcher func(uint64, linkedlog.OffsetAndSizeAndSlot) (*ipldbindcode.Transaction, error),
 ) (EpochToTransactionObjects, error) {
 	if limit <= 0 {
@@ -118,7 +118,7 @@ func (multi *GsfaReaderMultiepoch) iterBeforeUntil(
 	pk solana.PublicKey,
 	limit int,
 	before *solana.Signature, // Before this signature, exclusive (i.e. get signatures older than this signature, excluding it).
-	until *solana.Signature, // Until this signature, inclusive (i.e. stop at this signature, including it).
+	until *solana.Signature, // Until this signature, exclusive (i.e. stop at this signature, excluding it).
 	fetcher func(uint64, linkedlog.OffsetAndSizeAndSlot) (*ipldbindcode.Transaction, error),
 ) (EpochToTransactionObjects, error) {
 	if limit <= 0 {
@@ -182,6 +182,10 @@ epochLoop:
 					return nil, fmt.Errorf("error while getting signature: %w", err)
 				}
 				klog.V(5).Infoln(locIndex, "sig:", sig, "epoch:", epochNum)
+				// Checked first: if until is newer than before, the result is empty.
+				if until != nil && sig == *until {
+					break epochLoop
+				}
 				if !reachedBefore && sig == *before {
 					reachedBefore = true
 					continue
@@ -193,9 +197,6 @@ epochLoop:
 					break epochLoop
 				}
 				transactions[epochNum] = append(transactions[epochNum], tx)
-				if until != nil && sig == *until {
-					break epochLoop
-				}
 			}
 		}
 	}

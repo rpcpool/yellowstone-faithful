@@ -161,7 +161,7 @@ func (index *GsfaReader) GetBeforeUntil(
 	pk solana.PublicKey,
 	limit int,
 	before *solana.Signature, // Before this signature, exclusive (i.e. get signatures older than this signature, excluding it).
-	until *solana.Signature, // Until this signature, inclusive (i.e. stop at this signature, including it).
+	until *solana.Signature, // Until this signature, exclusive (i.e. stop at this signature, excluding it).
 	fetcher func(sigIndex linkedlog.OffsetAndSizeAndSlot) (solana.Signature, error),
 ) ([]linkedlog.OffsetAndSizeAndSlot, error) {
 	if limit <= 0 {
@@ -203,6 +203,10 @@ bigLoop:
 			if err != nil {
 				return nil, fmt.Errorf("error while getting signature at index=%v: %w", txLoc, err)
 			}
+			// Checked first: if until is newer than before, the result is empty.
+			if until != nil && sig == *until {
+				break bigLoop
+			}
 			if !reachedBefore && sig == *before {
 				reachedBefore = true
 				continue
@@ -214,9 +218,6 @@ bigLoop:
 				break
 			}
 			allTransactionLocations = append(allTransactionLocations, txLoc)
-			if until != nil && sig == *until {
-				break bigLoop
-			}
 		}
 	}
 	return allTransactionLocations, nil
