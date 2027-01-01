@@ -1030,3 +1030,44 @@ func (ser *Epoch) GetTransaction(ctx context.Context, sig solana.Signature) (*ip
 	}
 	return decoded, wantedCid, nil
 }
+
+// Index kinds reported by AvailableIndexes. The names match the keys used in
+// the epoch config files, so a metric sample can be read against a config.
+const (
+	IndexKindCar                = "car"
+	IndexKindCidToOffsetAndSize = "cid_to_offset_and_size"
+	IndexKindSlotToCid          = "slot_to_cid"
+	IndexKindSigToCid           = "sig_to_cid"
+	IndexKindSigExists          = "sig_exists"
+	IndexKindSlotToBlocktime    = "slot_to_blocktime"
+	IndexKindGsfa               = "gsfa"
+)
+
+// AllIndexKinds lists every kind AvailableIndexes can report, so callers can
+// publish a value for the missing ones instead of leaving a gap.
+func AllIndexKinds() []string {
+	return []string{
+		IndexKindCar,
+		IndexKindCidToOffsetAndSize,
+		IndexKindSlotToCid,
+		IndexKindSigToCid,
+		IndexKindSigExists,
+		IndexKindSlotToBlocktime,
+		IndexKindGsfa,
+	}
+}
+
+// AvailableIndexes reports which of the epoch's data sources were opened. An
+// epoch can serve while missing some of them: gsfa in particular is optional,
+// and getSignaturesForAddress is the only method that needs it.
+func (r *Epoch) AvailableIndexes() map[string]bool {
+	return map[string]bool{
+		IndexKindCar:                r.localCarReader != nil || r.remoteCarReader != nil || r.lassieFetcher != nil,
+		IndexKindCidToOffsetAndSize: r.cidToOffsetAndSizeIndex != nil || r.deprecated_cidToOffsetIndex != nil,
+		IndexKindSlotToCid:          r.slotToCidIndex != nil,
+		IndexKindSigToCid:           r.sigToCidIndex != nil,
+		IndexKindSigExists:          r.sigExists != nil,
+		IndexKindSlotToBlocktime:    r.blocktimeindex != nil,
+		IndexKindGsfa:               r.gsfaReader != nil,
+	}
+}

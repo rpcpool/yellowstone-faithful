@@ -23,6 +23,17 @@ var EpochsAvailable = promauto.NewGaugeVec(
 	[]string{"epoch"},
 )
 
+// EpochIndexAvailable reports, per epoch, which of its indexes the server
+// actually opened. epoch_available alone cannot answer "does this epoch have a
+// gsfa index", which is what tooling needs to know before it drops its own copy.
+var EpochIndexAvailable = promauto.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "epoch_index_available",
+		Help: "Indexes available per epoch",
+	},
+	[]string{"epoch", "index"},
+)
+
 var StatusCode = promauto.NewCounterVec(
 	prometheus.CounterOpts{
 		Name: "status_code",
